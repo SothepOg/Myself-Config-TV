@@ -29,6 +29,12 @@ $known = @(
         MB    = 57.9
     },
     [pscustomobject]@{
+        Match = 'mobile-armeabi_v7a'
+        Label = 'FongMi 5.9.1 mobile 手机/32位'
+        Sha   = '25e0aba84e808b564b7442bc9a304111332b173c660e70942cda6b303286328b'
+        MB    = 49.5
+    },
+    [pscustomobject]@{
         Match = 'java64'
         Label = 'TVBoxOSC 20261111-1518 java/64位'
         Sha   = 'c3aee40419fe9cef88dbac99aa7aff6e26503f8fb5e3dd1dd07e46e8e28b3c02'

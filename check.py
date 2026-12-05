@@ -14,14 +14,19 @@ TVBox / 影视仓 源批量检测 + 多仓生成
 """
 
 import json
+import os
 import random
 import re
 import sys
 import time
+import datetime
 import urllib.request
 import urllib.error
 import concurrent.futures
 from urllib.parse import urlsplit, urlunsplit, quote
+
+# CI 兜底模式: 本地 20 小时内刚更新过, 就不让云端覆盖
+CI_MIN_AGE_HOURS = 20
 
 # ---------------- 候选: 公开聚合仓 (多仓订阅) ----------------
 SEEDS = [
@@ -173,6 +178,27 @@ def probe(item):
     return {"url": url, "name": "%s(%d站)" % (name, len(sites))}
 
 
+def ci_should_skip():
+    """云端 runner 在境外, 测国内源不准, 只做兜底。
+    本地 20 小时内更新过就跳过, 避免把准的结果刷成不准的。"""
+    if os.environ.get("CI") != "true":
+        return False
+    try:
+        with open("repo.json", encoding="utf-8") as f:
+            old = json.load(f)
+        ts = old.get("updated_at")
+        if not ts:
+            return False
+        dt = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        age = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 3600
+        if age < CI_MIN_AGE_HOURS:
+            print("本地 %.1f 小时前刚更新过 -> 云端跳过, 保留原 repo.json" % age)
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -182,6 +208,9 @@ def main():
     print("=" * 64)
     print("TVBox 源检测")
     print("=" * 64)
+
+    if ci_should_skip():
+        return 0
 
     cands = harvest()
     print("\n候选 %d 个, 并发检测 (workers=%d)\n" % (len(cands), WORKERS))
@@ -211,9 +240,10 @@ def main():
         print("本次全部失效, 保留原 repo.json 不动")
         return 0
 
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with open("repo.json", "w", encoding="utf-8") as f:
-        json.dump({"urls": ok}, f, ensure_ascii=False, indent=2)
-    print("已写入 repo.json (%d 条)" % len(ok))
+        json.dump({"updated_at": stamp, "urls": ok}, f, ensure_ascii=False, indent=2)
+    print("已写入 repo.json (%d 条, %s)" % (len(ok), stamp))
     return 0
 
 

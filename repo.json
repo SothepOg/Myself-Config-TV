@@ -1,0 +1,28 @@
+{
+  "urls": [
+    {
+      "url": "https://raw.liucn.cc/box/m.json",
+      "name": "老刘备(234站)"
+    },
+    {
+      "url": "https://d.kstore.dev/download/9280/wex.json",
+      "name": "王二小(98站)"
+    },
+    {
+      "url": "https://szyyds.cn/tv/x.json",
+      "name": "小马(62站)"
+    },
+    {
+      "url": "http://xhztv.top/xhz",
+      "name": "小盒子单仓(54站)"
+    },
+    {
+      "url": "http://xhztv.top/4k.json",
+      "name": "4K小盒子(53站)"
+    },
+    {
+      "url": "https://6296.kstore.vip/facat.json",
+      "name": "肥猫(40站)"
+    }
+  ]
+}

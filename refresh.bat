@@ -1,41 +1,58 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
 
-rem ============================================================
-rem  ‰∏ÄÈîÆÂà∑Êñ∞: Êú¨Âú∞Ê£ÄÊµã -> Êèê‰∫§ GitHub -> Êé®Âà∞ÁîµËßÜ
-rem  Êîπ‰∏ãÈù¢‰∏ÄÂ§Ñ: TV_IP Êç¢Êàê‰Ω†ÁîµËßÜÁöÑÂ±ÄÂüüÁΩë IP
-rem ============================================================
-set TV_IP=192.168.1.100
+rem ============ ≈‰÷√«¯: ∏ƒ≥…ƒ„µÁ ”µƒæ÷”ÚÕ¯ IP ============
+set "TV_IP=192.168.1.100"
+rem ======================================================
+
+set "GITEXE=C:\Program Files\Git\cmd\git.exe"
+if not exist "%GITEXE%" set "GITEXE=git"
 
 echo.
-echo [1/3] Ê£ÄÊµãÊ∫ê (Êú¨Êú∫ÁΩëÁªú, ÁªìÊûúÊúÄÂáÜ)...
+echo [1/3] ºÏ≤‚‘¥ (±æª˙Õ¯¬Á, Ω·π˚◊Ó◊º) ...
+where python >nul 2>nul
+if errorlevel 1 goto :no_python
 python check.py
-if errorlevel 1 (
-    echo Ê£ÄÊµãÂÖ®ÈÉ®Â§±Ë¥•, Ê£ÄÊü•ÁΩëÁªúÊàñÊõ¥Êñ∞ check.py ÈáåÁöÑ SEEDS
-    pause
-    exit /b 1
-)
+if errorlevel 1 goto :check_fail
 
 echo.
-echo [2/3] Êèê‰∫§Âà∞ GitHub...
-git add repo.json
-git commit -m "refresh %date% %time%" >nul 2>&1
-git push
-if errorlevel 1 echo    [ÊèêÁ§∫] push Â§±Ë¥•: Ê£ÄÊü•ÁΩëÁªúÊàñ GitHub Âá≠ËØÅ (ÈúÄË¶Å PAT)
+echo [2/3] Õ¨≤ΩµΩ GitHub ...
+"%GITEXE%" rev-parse --is-inside-work-tree >nul 2>nul
+if errorlevel 1 goto :no_git_repo
+"%GITEXE%" add repo.json
+"%GITEXE%" commit -m "refresh" >nul 2>nul
+"%GITEXE%" push
+if errorlevel 1 echo     [Ã¯π˝] push  ß∞‹(π˛œ£À„∑®ªÚ∆æ÷§Œ Ã‚), ±æµÿΩ·π˚»‘»ªø…”√
+goto :adb_step
 
+:no_git_repo
+echo     [Ã¯π˝] µ±«∞ƒø¬º≤ª « git ≤÷ø‚
+
+:adb_step
 echo.
-echo [3/3] Êé®ÈÄÅÂà∞ÁîµËßÜ %TV_IP% ...
+echo [3/3] Õ∆ÀÕµΩµÁ ” %TV_IP% ...
+where adb >nul 2>nul
+if errorlevel 1 goto :no_adb
 adb connect %TV_IP%:5555
 adb shell mkdir -p /sdcard/tvbox
 adb push config.json /sdcard/tvbox/config.json
-adb push repo.json   /sdcard/tvbox/repo.json
-if errorlevel 1 (
-    echo    [ÊèêÁ§∫] adb Êé®ÈÄÅÂ§±Ë¥•, Ê£ÄÊü•: ÁîµËßÜ ADB ÊòØÂê¶ÂºÄÂêØ / ÊòØÂê¶Âêå‰∏ÄÂ±ÄÂüüÁΩë
-) else (
-    echo    Â∑≤Êé®ÈÄÅÂà∞ /sdcard/tvbox/
-)
+adb push repo.json /sdcard/tvbox/repo.json
+if errorlevel 1 echo     [◊¢“‚] adb Õ∆ÀÕ ß∞‹: ºÏ≤ÈµÁ ” ADB  «∑Òø™∆Ù /  «∑ÒÕ¨“ªæ÷”ÚÕ¯
+goto :done
 
+:no_python
+echo [¥ÌŒÛ] √ª’“µΩ python, «Îœ»∞≤◊∞ Python 3 ≤¢π¥—° Add to PATH
+goto :done
+
+:check_fail
+echo [¥ÌŒÛ] ºÏ≤‚»´≤ø ß∞‹, ºÏ≤ÈÕ¯¬ÁªÚ∏¸–¬ check.py ¿Ôµƒ SEEDS
+goto :done
+
+:no_adb
+echo     [Ã¯π˝] √ª’“µΩ adb,  ÷∂Ø∞— config.json ∫Õ repo.json øΩµΩµÁ ” /sdcard/tvbox/
+
+:done
 echo.
-echo ÂÆåÊàê. ÂõûÁîµËßÜ: TVBox ËÆæÁΩÆ -^> ÈÖçÁΩÆÂú∞ÂùÄ -^> file:///sdcard/tvbox/config.json
+echo ÕÍ≥…. µÁ ”∂À: TVBox …Ë÷√ - ≈‰÷√µÿ÷∑ - file:///sdcard/tvbox/config.json
 pause

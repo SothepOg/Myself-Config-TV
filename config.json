@@ -1,10 +1,6 @@
 {
   "urls": [
     {
-      "url": "file:///sdcard/tvbox/repo.json",
-      "name": "本地缓存(最快)"
-    },
-    {
       "url": "https://cdn.jsdelivr.net/gh/SothepOg/Myself-Config-TV@main/repo.json",
       "name": "我的聚合-jsd"
     },
@@ -13,8 +9,8 @@
       "name": "我的聚合-ghproxy"
     },
     {
-      "url": "https://raw.githubusercontent.com/SothepOg/Myself-Config-TV/main/repo.json",
-      "name": "我的聚合-raw"
+      "url": "file:///sdcard/Download/tvbox/repo.json",
+      "name": "本地兜底(断网时)"
     }
   ]
 }

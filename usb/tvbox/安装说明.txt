@@ -1,0 +1,38 @@
+U 盘安装说明 (TVBox / 影视仓)
+================================================
+
+一、U 盘根目录建议这样摆
+   apk\            影视仓.apk / 我的电视.apk / DIYP.apk / 小白文件管理器.apk
+   tvbox\          本目录, 两个 json
+
+二、电视上要做的事
+   1. 插 U 盘, 用文件管理器装 APK。
+      TCL 若提示"不支持安装", 先到 设置->应用->允许安装未知来源 打开。
+   2. 用文件管理器(小白/X-plore)把 tvbox 整个文件夹
+      从 U 盘复制到  内部存储 / Download /
+      最终路径应该是: /sdcard/Download/tvbox/config.json
+      (放 Download 是因为 Android 11 以后根目录写入受限, 这里最稳)
+   3. 打开影视仓 -> 设置 -> 配置地址, 输入:
+         file:///sdcard/Download/tvbox/config.json
+      保存后回首页, 会弹出源列表。
+
+三、懒得复制文件的话
+   配置地址直接填这一条也行:
+         https://cdn.jsdelivr.net/gh/SothepOg/Myself-Config-TV@main/repo.json
+   效果一样, 只是少一个"断网兜底"。
+
+四、输入长路径太麻烦怎么办
+   a) 把文件名改短:  config.json -> c.json
+      路径就变成  file:///sdcard/Download/c.json
+   b) 手机上装"悟空遥控器", 可以把文字直接打到电视输入框里
+   c) 部分影视仓版本支持扫码填配置地址
+
+五、以后怎么更新源
+   不用管。config.json 里指向的是远程地址,
+   那边每天北京时间 04:00 自动检测刷新, 电视端打开就是新的。
+   本地那份 repo.json 只是断网时兜底, 过期了也不要紧。
+
+六、直播源(如果装了 DIYP / 我的电视)
+   我的电视(my-tv) 内置源, 打开即看, 但需要路由器开 IPv6。
+   DIYP 需要自己填 txt/m3u, 把 live.txt 同样复制到 Download\tvbox\ 后填:
+         file:///sdcard/Download/tvbox/live.txt

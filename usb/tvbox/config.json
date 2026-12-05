@@ -1,0 +1,16 @@
+{
+  "urls": [
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SothepOg/Myself-Config-TV@main/repo.json",
+      "name": "我的聚合-jsd"
+    },
+    {
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/SothepOg/Myself-Config-TV/main/repo.json",
+      "name": "我的聚合-ghproxy"
+    },
+    {
+      "url": "file:///sdcard/Download/tvbox/repo.json",
+      "name": "本地兜底(断网时)"
+    }
+  ]
+}

@@ -1,17 +1,29 @@
 name: refresh-tvbox-sources
 
 on:
-  schedule:
-    # UTC 20:00 = 北京时间 04:00, 每天一次
-    - cron: "0 20 * * *"
+  # 手动点按钮
   workflow_dispatch:
+  # 推代码就立即跑一次, 方便验证 workflow 本身是否正常
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'repo.json'
+  # 每天 UTC 20:00 = 北京时间 04:00
+  schedule:
+    - cron: "0 20 * * *"
 
 permissions:
   contents: write
 
+# 防止两次运行撞车同时改 repo.json
+concurrency:
+  group: refresh-tvbox-sources
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -19,17 +31,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Probe sources
+      - name: 检测源
         run: python check.py
 
-      - name: Commit repo.json
+      - name: 提交 repo.json
         run: |
           git config user.name  "tvbox-bot"
           git config user.email "bot@users.noreply.github.com"
           git add repo.json
           if git diff --cached --quiet; then
-            echo "no change, skip commit"
+            echo "repo.json 无变化, 不提交"
           else
-            git commit -m "auto: refresh $(date -u +%F)"
+            # [skip ci] 防止自动提交再触发本 workflow 形成死循环
+            git commit -m "auto: refresh $(date -u +%F) [skip ci]"
             git push
           fi
+
+      - name: 摘要
+        run: |
+          echo "### 本次可用源" >> $GITHUB_STEP_SUMMARY
+          echo '```json' >> $GITHUB_STEP_SUMMARY
+          cat repo.json >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

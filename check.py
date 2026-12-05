@@ -202,15 +202,18 @@ def main():
 
     ok.sort(key=site_count)
 
+    print("\n" + "=" * 64)
+    print("可用 %d/%d" % (len(ok), len(cands)))
+    print("=" * 64)
+
+    if not ok:
+        # 关键: 全挂时绝不覆盖已有 repo.json, 避免 CI 把好文件刷成空的
+        print("本次全部失效, 保留原 repo.json 不动")
+        return 0
+
     with open("repo.json", "w", encoding="utf-8") as f:
         json.dump({"urls": ok}, f, ensure_ascii=False, indent=2)
-
-    print("\n" + "=" * 64)
-    print("可用 %d/%d  ->  repo.json" % (len(ok), len(cands)))
-    print("=" * 64)
-    if not ok:
-        print("全部失效, 更新 SEEDS / MANUAL 后重跑")
-        return 1
+    print("已写入 repo.json (%d 条)" % len(ok))
     return 0
 
 

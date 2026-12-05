@@ -25,14 +25,17 @@
 
 ## 三步上电视
 
+> 本节按 **TCL 65T7G** 写。它是 **32 位系统**，别下 arm64 包，详见 [TCL 65T7G 专用说明](#tcl-65t7g-专用说明)。
+
 ### 1. 装壳（一次）
 
 从 GitHub Releases 下载，只从这里下：
 
-| 软件 | 地址 | 选哪个文件 |
-|---|---|---|
-| FongMi/TV 5.9.1 | `github.com/FongMi/Release/releases` | `leanback-arm64_v8a.apk`（58 MB） |
-| TVBoxOSC | `github.com/j4Uq/TVBoxOSC/releases` | `TVBox_q215613905_20261111-1518-java64.apk`（19.8 MB） |
+| 优先 | 软件 | 地址 | 65T7G 选哪个文件 |
+|---|---|---|---|
+| **①** | TVBoxOSC | `github.com/j4Uq/TVBoxOSC/releases` | `...-java.apk`（31.8 MB，通用版） |
+| ② | FongMi/TV 5.9.1 | `github.com/FongMi/Release/releases` | `leanback-armeabi_v7a.apk`（49.6 MB） |
+| ③ | FongMi 备选 | 同上 | `mobile-armeabi_v7a.apk`（49.5 MB） |
 
 用 `usb/verify-apk.ps1` 对着官方 SHA-256 验过再装。
 
@@ -43,7 +46,15 @@ U 盘根目录 → xxx.apk
 电视 USB → 文件管理器 → 安装
 ```
 
-TCL 若拦截安装：设置 → 应用 → 允许安装未知来源。
+TCL 有两道拦截，**按顺序开**：
+
+```
+① 设置 → 安全与限制 → 未知来源应用安装 → 开
+② 设置 → 系统 → 关于 → 版本信息 → 遥控器连按「确定」5~7 次
+   → 返回上一级 → 开发者选项 → USB 调试 → 开
+```
+
+只开第一道，新固件经常照样装不上。
 
 ### 3. 填配置地址（一次）
 
@@ -56,6 +67,77 @@ https://cdn.jsdelivr.net/gh/SothepOg/Myself-Config-TV@main/config.json
 保存 → 回首页 → 弹出源列表 → 选一个开始用。
 
 > 为什么填 `config.json` 而不是 `repo.json`？`config.json` 里排了四条通道（jsDelivr / gh-proxy / raw / 外部聚合兜底），哪条通走哪条；`repo.json` 只有一份，挂了就没了。
+
+---
+
+## TCL 65T7G 专用说明
+
+### 硬件底子
+
+| 项目 | 参数 |
+|---|---|
+| 发布 | 2022-08（电光蓝真高刷电视 II） |
+| SoC | 联发科 **MT9652**，4×Cortex-A73 1.3GHz + Mali-G52 MP2 |
+| 内存 / 存储 | **4GB + 64GB** |
+| 系统 | **Android 11** + 灵控桌面 `com.tcl.cyberui` |
+| 屏幕 | 4K 144Hz，百级分区，1000nits |
+| **ABI** | **armeabi-v7a（32 位）** |
+
+4G+64G 跑 TVBox 绰绰有余，性能不是瓶颈，卡顿基本都是源的问题。
+
+### 为什么必须用 32 位包
+
+芯片是 64 位的 A73，但**国内 TCL 的 Android 11 把用户空间编译成了 32 位**：
+
+- 同代 TCL（Android 11，MT9652 / `mt5867`）在 Geekbench 上标记为 `Android ARMv7`
+- TCL 55Q10G Pro（China, Android 11）实测 `ro.product.cpu.abilist = armeabi-v7a,armeabi` —— **没有 arm64，也没有 Google 服务**
+- 只有 2024 年后 MT9655 + Android 14 的新机型才是 `arm64-v8a,armeabi-v7a,armeabi`
+
+装 64 位包的结果就是「应用未安装」或者装完闪退。FongMi 官方 FAQ 也专门答过这条：*"64 位芯片为什么装不了 64 位包？安装包要匹配 Android 系统支持的 ABI。"*
+
+### 下载清单
+
+| 优先 | 文件 | 大小 | SHA-256 |
+|---|---|---|---|
+| **①** | `TVBox_q215613905_20261111-1518-java.apk` | 31.8 MB | `07bf47dff8e23312876eb02b0ca112ee66664bd0c9fb7f2a7313d5ec03e634be` |
+| ② | `leanback-armeabi_v7a.apk` | 49.6 MB | `42d3a4f414640d701ac3559239e92a5cc5aeb473c7843a0d6cd63e8892332765` |
+| ③ | `mobile-armeabi_v7a.apk` | 49.5 MB | `25e0aba84e808b564b7442bc9a304111332b173c660e70942cda6b303286328b` |
+
+**为什么首选通用版**：`java.apk` 把 arm64-v8a 和 armeabi-v7a 两套 native 库都打进去了，装上去自动适配，不用赌架构。
+
+**FongMi 为什么排第二**：它的 `leanback` 版在 manifest 里声明了 `android.software.leanback` 这个必需特性。TCL 国内固件可能不声明它，系统会直接判「与设备不兼容」拒装。真遇到了就换 `mobile` 版（没这个要求，但界面是竖屏逻辑，遥控器操作别扭一些）。
+
+### 装不上排查表
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 提示「不支持安装」 | 未知来源没开 | 设置 → 安全与限制 → 未知来源应用安装 |
+| 开了还装不上 | 新固件要两道都开 | 再开 开发者选项 → USB 调试 |
+| `INSTALL_FAILED_VERIFICATION_FAILURE` | 安装管理器校验拦截 | 只能 ADB：`setprop persist.tcl.installapk 1` |
+| 「应用与设备不兼容」 | APK 带 leanback 必需特性 | 换 mobile 版 |
+| 装完闪退 | 架构不匹配 | 换 32 位包 |
+| 「解析错误」 | 文件损坏 | 重下，跑 verify-apk.ps1 |
+
+### 想确认架构（2 分钟）
+
+电视上装 **AIDA64** 或 **Device Info HW**，打开看 CPU 那一栏：
+
+- `armeabi-v7a` / `armv7` → 32 位，用 v7a 包
+- `arm64-v8a` → 64 位，用 arm64 包
+- 两个都列出 → 通用版最省事
+
+### TCL ADB 入口（备用，不装 adb 可跳过）
+
+```
+设置 → 关于 → 本机信息 → 一秒内连按遥控器 上、下、左、右
+→ 底部出现「更多」→ 打开 ADB
+```
+
+或者另一条路径：
+
+```
+设置 → 系统 → 关于 → 版本信息 → 连按「确定」5~7 次 → 开发者选项 → USB 调试
+```
 
 ---
 

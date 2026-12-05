@@ -35,6 +35,12 @@ $known = @(
         MB    = 19.8
     },
     [pscustomobject]@{
+        Match = 'java32'
+        Label = 'TVBoxOSC 20261111-1518 java/32位'
+        Sha   = '505f7f7dfb3530c07e6983a702c08e2172c0ecf4a68a0ff9ef24e7071118ee8f'
+        MB    = 18.9
+    },
+    [pscustomobject]@{
         Match = 'TVBox_q215613905_20261111-1518-java.apk'
         Label = 'TVBoxOSC 20261111-1518 java/通用'
         Sha   = '07bf47dff8e23312876eb02b0ca112ee66664bd0c9fb7f2a7313d5ec03e634be'

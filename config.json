@@ -9,8 +9,12 @@
       "name": "我的聚合-ghproxy"
     },
     {
-      "url": "file:///sdcard/Download/tvbox/repo.json",
-      "name": "本地兜底(断网时)"
+      "url": "https://raw.githubusercontent.com/SothepOg/Myself-Config-TV/main/repo.json",
+      "name": "我的聚合-raw"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/多仓订阅.json",
+      "name": "外部聚合-兜底"
     }
   ]
 }

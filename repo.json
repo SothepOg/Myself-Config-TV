@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T02:02:08Z",
+  "updated_at": "2026-12-23T00:18:58Z",
   "urls": [
     {
       "url": "https://raw.liucn.cc/box/m.json",
@@ -20,10 +20,6 @@
     {
       "url": "http://xhztv.top/4k.json",
       "name": "4K小盒子(53站)"
-    },
-    {
-      "url": "https://6296.kstore.vip/facat.json",
-      "name": "肥猫(40站)"
     }
   ]
 }

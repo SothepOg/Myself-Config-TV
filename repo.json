@@ -1,9 +1,13 @@
 {
-  "updated_at": "2026-12-26T23:30:31Z",
+  "updated_at": "2026-12-27T23:39:34Z",
   "urls": [
     {
       "url": "https://raw.liucn.cc/box/m.json",
       "name": "老刘备(234站)"
+    },
+    {
+      "url": "http://xhztv.top/xhz",
+      "name": "小盒子单仓(123站)"
     },
     {
       "url": "https://d.kstore.dev/download/9280/wex.json",
@@ -12,10 +16,6 @@
     {
       "url": "https://szyyds.cn/tv/x.json",
       "name": "小马(62站)"
-    },
-    {
-      "url": "http://xhztv.top/xhz",
-      "name": "小盒子单仓(54站)"
     },
     {
       "url": "http://xhztv.top/4k.json",
